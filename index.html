@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Md. Yasin Islam | সূরা ইয়াসীন (Surah Yasin)</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;700&family=Scheherazade+New:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* GLOBAL STYLES & MOBILE-FIRST BASE */
+        :root {
+            --primary-color: #00796B; /* Teal - Book Cover/Highlight */
+            --accent-color: #FFC107; /* Amber - Accent */
+            --background-light: #f4f4f9; /* Page Color */
+            --text-dark: #333;
+            --arabic-font: 'Scheherazade New', 'Amiri', serif;
+            --bangla-font: 'Noto Sans Bengali', Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: var(--bangla-font);
+            background-color: var(--background-light);
+            color: var(--text-dark);
+            line-height: 1.6;
+            transition: opacity 0.5s ease-in-out;
+            overflow-x: hidden;
+        }
+
+        /* --- FRONT PAGE (The Book Cover) --- */
+        #front-page {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-color: var(--primary-color);
+            color: white;
+            z-index: 500;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .book-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: var(--accent-color);
+        }
+
+        #front-page h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 700;
+        }
+
+        #front-page p {
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+        }
+
+        #start-reading-btn {
+            padding: 12px 30px;
+            background-color: var(--accent-color);
+            color: var(--text-dark);
+            border: none;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s;
+        }
+
+        #start-reading-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        /* --- APP CONTENT (Visible after front page fades) --- */
+        #app-content {
+            padding-top: 50px; /* Space for the fixed header */
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            display: none;
+        }
+        
+        #app-content.active {
+            opacity: 1;
+            display: block;
+        }
+
+
+        /* --- HEADER --- */
+        #app-header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 10px 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 100;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+        }
+
+        #settings-menu {
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        /* --- SEARCH/NAV --- */
+        #search-nav {
+            display: flex;
+            padding: 10px 15px;
+            background-color: white;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            margin-bottom: 10px;
+            position: sticky;
+            top: 50px;
+            z-index: 90;
+        }
+
+        #search-input {
+            flex-grow: 1;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 5px 0 0 5px;
+            font-size: 1rem;
+            font-family: var(--bangla-font);
+        }
+
+        #go-button {
+            padding: 8px 15px;
+            background-color: var(--accent-color);
+            color: var(--text-dark);
+            border: none;
+            border-radius: 0 5px 5px 0;
+            cursor: pointer;
+            font-family: var(--bangla-font);
+        }
+
+        /* --- MAIN CONTENT --- */
+        #quran-container {
+            padding: 15px;
+        }
+
+        /* Surah List Styling */
+        .surah-card {
+            display: flex;
+            align-items: center;
+            background-color: white;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 8px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .surah-card:hover {
+            background-color: #eee;
+        }
+
+        .surah-number {
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--primary-color);
+            min-width: 30px;
+            text-align: center;
+            margin-right: 15px;
+        }
+
+        .surah-info {
+            flex-grow: 1;
+        }
+
+        .surah-arabic-name {
+            font-family: var(--arabic-font);
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #444;
+        }
+
+        .surah-bangla-name, .surah-details {
+            font-size: 0.9rem;
+            color: #777;
+            margin-top: 2px;
+            font-family: var(--bangla-font);
+        }
+
+        .surah-translation {
+            font-style: italic;
+            color: var(--primary-color);
+            font-weight: 500;
+            min-width: 80px;
+            text-align: right;
+        }
+
+        /* Verse View Styling */
+        #verse-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        #verse-header button {
+            background: none;
+            border: 1px solid var(--primary-color);
+            color: var(--primary-color);
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-right: 15px;
+            font-family: var(--bangla-font);
+        }
+
+        .ayah-card {
+            background-color: white;
+            border-bottom: 1px solid #eee;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+        }
+        
+        /* AUDIO CONTROLS CONTAINER */
+        .ayah-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            border-bottom: 1px dashed #eee;
+            padding-bottom: 10px;
+        }
+        
+        .play-button {
+            background-color: var(--accent-color);
+            color: var(--text-dark);
+            border: none;
+            border-radius: 50%;
+            width: 35px;
+            height: 35px;
+            font-size: 1.2rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .play-button:hover {
+            background-color: #ff9800;
+        }
+        
+        /* Hide the default audio element, we'll control it with the button */
+        .ayah-audio {
+            display: none; 
+        }
+
+        .ayah-arabic {
+            font-family: var(--arabic-font);
+            font-size: 2rem;
+            text-align: right;
+            margin-bottom: 10px;
+            line-height: 2.5;
+        }
+
+        .ayah-bangla {
+            font-size: 1.1rem;
+            color: var(--primary-color);
+            margin-bottom: 5px;
+            font-family: var(--bangla-font);
+        }
+
+        .ayah-number {
+            font-size: 0.85rem;
+            color: #999;
+            text-align: left;
+            margin-top: 5px;
+        }
+
+        /* --- SETTINGS OVERLAY --- */
+        #menu-overlay {
+            position: fixed;
+            top: 0;
+            right: 0;
+            height: 100%;
+            width: 250px;
+            background-color: white;
+            box-shadow: -2px 0 10px rgba(0, 0, 0, 0.2);
+            padding: 20px;
+            z-index: 200;
+            transform: translateX(100%);
+            transition: transform 0.3s ease-out;
+        }
+
+        #menu-overlay.active {
+            transform: translateX(0);
+        }
+
+        #menu-overlay ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        #menu-overlay li a {
+            display: block;
+            padding: 10px 0;
+            text-decoration: none;
+            color: var(--text-dark);
+            border-bottom: 1px solid #eee;
+        }
+
+        #menu-overlay button {
+            margin-top: 20px;
+            padding: 8px 15px;
+            background-color: #ccc;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        /* --- DESKTOP/TABLET MEDIA QUERY (RESPONSIVENESS) --- */
+        @media (min-width: 600px) {
+            #app-content {
+                padding-top: 60px;
+            }
+
+            #app-header {
+                padding: 10px 30px;
+            }
+
+            #search-nav {
+                top: 60px;
+            }
+
+            #quran-container {
+                max-width: 800px;
+                margin: 0 auto;
+                padding: 20px;
+            }
+
+            .surah-card {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="front-page">
+        <div class="book-icon">📖</div>
+        <h1>সূরা ইয়াসীন (Surah Yasin)</h1> 
+        <p>বাংলা অনুবাদ এবং প্রতি আয়াতে অডিও সহ মোবাইল-বান্ধব রিডিং অ্যাপ</p>
+        <button id="start-reading-btn" onclick="openBook()">পড়া শুরু করুন</button>
+        <p style="margin-top: 20px; font-size: 0.8rem; opacity: 0.7;">Developed by **Md. Yasin Islam**</p>
+    </div>
+
+    <div id="app-content">
+        <header id="app-header">
+            <h1>সূরা ইয়াসীন</h1> 
+            <div id="settings-menu" onclick="toggleMenu()">☰</div>
+        </header>
+
+        <nav id="search-nav">
+            <input type="text" id="search-input" placeholder="সুরা খুঁজুন / Search Surah..." disabled>
+            <button id="go-button" disabled>Go</button>
+        </nav>
+
+        <main id="quran-container">
+            <section id="surah-list">
+                </section>
+
+            <section id="verse-view" style="display: none;">
+                <div id="verse-header">
+                    <button onclick="showSurahList()">← পিছনে যান</button>
+                    <h2 id="verse-surah-name"></h2>
+                </div>
+                <div id="ayah-content">
+                    </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="menu-overlay">
+        <h3>সেটিংস</h3>
+        <ul>
+            <li><a href="#">থিম পরিবর্তন</a></li>
+            <li><a href="#">ফন্টের আকার</a></li>
+            <li><a href="#">অ্যাপ সম্পর্কে</a></li>
+        </ul>
+        <button onclick="toggleMenu()">বন্ধ করুন</button>
+    </div>
+
+    <script>
+        // --- DOM Elements ---
+        const frontPage = document.getElementById('front-page');
+        const appContent = document.getElementById('app-content');
+        const surahListSection = document.getElementById('surah-list');
+        const verseViewSection = document.getElementById('verse-view');
+        const ayahContentDiv = document.getElementById('ayah-content');
+        const verseSurahName = document.getElementById('verse-surah-name');
+        const menuOverlay = document.getElementById('menu-overlay');
+        
+        // --- HARDCODED DATA & CONFIG ---
+        const QURAN_DATA_STRUCTURE = [
+            { id: 36, arabicName: "يس", banglaName: "ইয়াসীন", englishName: "Ya-Sin", totalAyahs: 83, type: "মক্কি" },
+        ];
+        
+        // API Call Editions: 
+        // 1. quran-uthmani (Arabic Text)
+        // 2. bn.zohurulhoque (Bengali Translation - Zohurul Hoque)
+        // 3. ar.alafasy (Audio - Mishary Rashid Alafasy)
+        const API_EDITIONS = 'quran-uthmani,bn.zohurulhoque,ar.alafasy'; 
+
+        // --- CORE FUNCTIONS ---
+
+        /**
+         * 0. Hides the front page and reveals the main app content.
+         */
+        function openBook() {
+            frontPage.style.opacity = '0';
+            setTimeout(() => {
+                frontPage.style.display = 'none';
+                appContent.classList.add('active');
+                renderSurahList(QURAN_DATA_STRUCTURE); 
+            }, 500); 
+        }
+        
+        /**
+         * 1. Initializes the Surah List (Only Surah Yasin).
+         */
+        function renderSurahList(data) {
+            surahListSection.innerHTML = '';
+            data.forEach(surah => {
+                const card = document.createElement('div');
+                card.className = 'surah-card';
+                card.setAttribute('data-surah-id', surah.id);
+                
+                card.innerHTML = `
+                    <div class="surah-number">${surah.id}</div>
+                    <div class="surah-info">
+                        <h2 class="surah-arabic-name">${surah.arabicName}</h2>
+                        <p class="surah-bangla-name">${surah.banglaName}</p>
+                        <p class="surah-details">${surah.totalAyahs} আয়াত (Ayah) • ${surah.type}</p>
+                    </div>
+                    <span class="surah-translation">${surah.englishName}</span>
+                `;
+                
+                // Clicking the only Surah card will trigger the verse loading
+                card.addEventListener('click', () => viewSurah(surah.id, surah.banglaName));
+                surahListSection.appendChild(card);
+            });
+        }
+
+        /**
+         * 2. Fetches and Displays REAL VERSES with Audio and Translation for Surah Yasin (ID 36).
+         * Requires internet connection!
+         */
+        async function viewSurah(surahId, surahName) {
+            if (surahId !== 36) return; // Only Surah 36 (Yasin) is configured
+
+            surahListSection.style.display = 'none';
+            verseViewSection.style.display = 'block';
+            verseSurahName.textContent = surahName;
+            ayahContentDiv.innerHTML = '<h4 style="text-align: center;">আয়াত, অনুবাদ এবং অডিও লোড হচ্ছে... (Loading verses, translation, and audio...)</h4>';
+            
+            // API Endpoint to fetch text, translation, and audio in a single call
+            const API_URL = `https://api.alquran.cloud/v1/surah/${surahId}/editions/${API_EDITIONS}`;
+
+            try {
+                const response = await fetch(API_URL);
+
+                if (!response.ok) {
+                    throw new Error('Failed to fetch Surah data from the API.');
+                }
+
+                const fullData = await response.json();
+                
+                // The API returns an array of editions in the same order as requested in API_EDITIONS
+                const versesArabic = fullData.data[0].ayahs; // Index 0: Arabic Text
+                const versesBangla = fullData.data[1].ayahs; // Index 1: Bengali Translation
+                const versesAudio = fullData.data[2].ayahs;  // Index 2: Audio
+
+                ayahContentDiv.innerHTML = ''; // Clear loading message
+
+                // Loop through verses and display them
+                versesArabic.forEach((ayah, index) => {
+                    const ayahCard = document.createElement('div');
+                    ayahCard.className = 'ayah-card';
+                    
+                    const banglaText = versesBangla[index] ? versesBangla[index].text : 'অনুবাদ পাওয়া যায়নি।';
+                    const audioUrl = versesAudio[index] ? versesAudio[index].audio : null; // Get audio URL
+                    
+                    ayahCard.innerHTML = `
+                        <div class="ayah-controls">
+                            <p class="ayah-number">আয়াত ${ayah.numberInSurah}</p>
+                            <button class="play-button" data-audio-id="audio-${ayah.numberInSurah}">▶️</button>
+                            <audio id="audio-${ayah.numberInSurah}" class="ayah-audio" src="${audioUrl}">
+                                আপনার ব্রাউজার অডিও সাপোর্ট করে না।
+                            </audio>
+                        </div>
+                        <p class="ayah-arabic">${ayah.text}</p>
+                        <p class="ayah-bangla">${banglaText}</p>
+                    `;
+                    ayahContentDiv.appendChild(ayahCard);
+                });
+
+                // Attach event listeners to the new play buttons
+                document.querySelectorAll('.play-button').forEach(button => {
+                    button.addEventListener('click', handlePlayPause);
+                });
+
+            } catch (error) {
+                console.error("Error loading full verses and audio:", error);
+                ayahContentDiv.innerHTML = '<h4 style="color: red; text-align: center;">⚠️ ইন্টারনেট সংযোগের সমস্যা। আয়াত ও অডিও লোড করা যায়নি। (Internet connection issue. Verses and audio failed to load.)</h4>';
+            }
+        }
+        
+        /**
+         * 3. Handles the play/pause logic for the audio players.
+         */
+        let currentPlayingAudio = null;
+        let currentPlayingButton = null;
+
+        function handlePlayPause(event) {
+            const button = event.currentTarget;
+            const audioId = button.getAttribute('data-audio-id');
+            const audio = document.getElementById(audioId);
+
+            // If an audio is currently playing, pause it first
+            if (currentPlayingAudio && currentPlayingAudio !== audio) {
+                currentPlayingAudio.pause();
+                currentPlayingAudio.currentTime = 0; // Rewind
+                currentPlayingButton.innerHTML = '▶️'; // Change button icon back
+            }
+
+            if (audio.paused) {
+                audio.play();
+                button.innerHTML = '⏸️';
+                currentPlayingAudio = audio;
+                currentPlayingButton = button;
+            } else {
+                audio.pause();
+                button.innerHTML = '▶️';
+                currentPlayingAudio = null;
+                currentPlayingButton = null;
+            }
+            
+            // Optional: Reset button when audio finishes
+            audio.onended = function() {
+                button.innerHTML = '▶️';
+                currentPlayingAudio = null;
+                currentPlayingButton = null;
+            };
+        }
+
+
+        /**
+         * 4. Switches back to the main Surah list.
+         */
+        function showSurahList() {
+            // Stop any currently playing audio before navigating back
+            if (currentPlayingAudio) {
+                currentPlayingAudio.pause();
+                currentPlayingAudio.currentTime = 0;
+            }
+            if (currentPlayingButton) {
+                 currentPlayingButton.innerHTML = '▶️';
+            }
+            currentPlayingAudio = null;
+            currentPlayingButton = null;
+
+
+            verseViewSection.style.display = 'none';
+            surahListSection.style.display = 'block';
+        }
+
+        /**
+         * 5. Toggles the mobile settings menu.
+         */
+        function toggleMenu() {
+            menuOverlay.classList.toggle('active');
+        }
+
+        // --- INITIAL LOAD ---
+        document.addEventListener('DOMContentLoaded', () => {
+             // The list is immediately available when the user clicks 'open book'
+        });
+    </script>
+</body>
+</html>
